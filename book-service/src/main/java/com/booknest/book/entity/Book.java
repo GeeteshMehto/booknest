@@ -37,7 +37,7 @@ public class Book {
     @Column(nullable = false)
     private Integer stock;
 
-    @Column(precision = 3, scale = 2)
+    @Column
     private Double rating;
 
     @Column(columnDefinition = "TEXT")

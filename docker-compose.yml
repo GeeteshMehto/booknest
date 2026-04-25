@@ -1,0 +1,211 @@
+version: '3.8'
+
+services:
+  # ───────────────────────── MySQL ─────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: booknest-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - booknest-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ───────────────────────── Auth Service ─────────────────────────
+  auth-service:
+    build: ./auth-service
+    container_name: booknest-auth
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Book Service ─────────────────────────
+  book-service:
+    build: ./book-service
+    container_name: booknest-book
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_books?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Cart Service ─────────────────────────
+  cart-service:
+    build: ./cart-service
+    container_name: booknest-cart
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_cart?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Order Service ─────────────────────────
+  order-service:
+    build: ./order-service
+    container_name: booknest-order
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_orders?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      WALLET_SERVICE_URL: ${WALLET_SERVICE_URL}
+      CART_SERVICE_URL: ${CART_SERVICE_URL}
+      BOOK_SERVICE_URL: ${BOOK_SERVICE_URL}
+      NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Wallet Service ─────────────────────────
+  wallet-service:
+    build: ./wallet-service
+    container_name: booknest-wallet
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_wallet?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Review Service ─────────────────────────
+  review-service:
+    build: ./review-service
+    container_name: booknest-review
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_reviews?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ORDER_SERVICE_URL: ${ORDER_SERVICE_URL}
+      BOOK_SERVICE_URL: ${BOOK_SERVICE_URL}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Notification Service ─────────────────────────
+  notification-service:
+    build: ./notification-service
+    container_name: booknest-notification
+    ports:
+      - "8087:8087"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_notifications?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Wishlist Service ─────────────────────────
+  wishlist-service:
+    build: ./wishlist-service
+    container_name: booknest-wishlist
+    ports:
+      - "8088:8088"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booknest_wishlist?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CART_SERVICE_URL: ${CART_SERVICE_URL}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booknest-network
+    restart: on-failure
+
+  # ───────────────────────── Web MVC Frontend ─────────────────────────
+  booknest-web:
+    build: ./booknest-web
+    container_name: booknest-web
+    ports:
+      - "8080:8080"
+    environment:
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+      BOOK_SERVICE_URL: ${BOOK_SERVICE_URL}
+      CART_SERVICE_URL: ${CART_SERVICE_URL}
+      ORDER_SERVICE_URL: ${ORDER_SERVICE_URL}
+      WALLET_SERVICE_URL: ${WALLET_SERVICE_URL}
+      REVIEW_SERVICE_URL: ${REVIEW_SERVICE_URL}
+      NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
+      WISHLIST_SERVICE_URL: ${WISHLIST_SERVICE_URL}
+    depends_on:
+      - auth-service
+      - book-service
+      - cart-service
+      - order-service
+      - wallet-service
+      - review-service
+      - notification-service
+      - wishlist-service
+    networks:
+      - booknest-network
+    restart: on-failure
+
+volumes:
+  mysql-data:
+
+networks:
+  booknest-network:
+    driver: bridge

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Orders - BookNest</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>*{font-family:'Inter',sans-serif}body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#e0e0e0;min-height:100vh}.navbar{background:rgba(15,12,41,.95)!important;backdrop-filter:blur(20px);border-bottom:1px solid rgba(108,99,255,.2)}.navbar-brand{font-weight:700;font-size:1.5rem;background:linear-gradient(135deg,#6C63FF,#FF6584);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav-link{color:#b0b0b0!important}.order-card{background:rgba(255,255,255,.05);border:1px solid rgba(108,99,255,.15);border-radius:16px;padding:1.5rem;margin-bottom:1rem;transition:.3s}.order-card:hover{border-color:rgba(108,99,255,.3)}.status-placed{color:#FFA500}.status-confirmed{color:#17a2b8}.status-dispatched{color:#6C63FF}.status-delivered{color:#28a745}.status-cancelled{color:#dc3545}.btn-primary{background:linear-gradient(135deg,#6C63FF,#5a52e0);border:none;border-radius:10px}.alert{border-radius:12px;border:none}.alert-success{background:rgba(40,167,69,.15);color:#28a745}</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/home}"><i class="bi bi-book-half me-2"></i>BookNest</a>
+        <div class="collapse navbar-collapse"><ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" th:href="@{/home}">Home</a></li><li class="nav-item"><a class="nav-link" th:href="@{/books}">Books</a></li></ul>
+        <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" th:href="@{/cart}"><i class="bi bi-cart3"></i></a></li><li class="nav-item"><a class="nav-link active" th:href="@{/orders}">Orders</a></li><li class="nav-item"><a class="nav-link" th:href="@{/logout}">Logout</a></li></ul></div>
+    </div>
+</nav>
+<div class="container mt-4">
+    <h2 class="text-white fw-bold mb-4"><i class="bi bi-box me-2"></i>My Orders</h2>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div th:each="order : ${orders}" class="order-card">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h5 class="text-white mb-1">Order #<span th:text="${order['orderId']}">1</span></h5>
+                <p class="text-muted small mb-1" th:text="'Placed: ' + ${order['orderDate']}">Date</p>
+                <p class="text-muted small mb-1" th:text="'Payment: ' + ${order['modeOfPayment']}">Mode</p>
+                <p class="text-muted small" th:text="'Items: ' + ${order['quantity']}">Qty</p>
+            </div>
+            <div class="text-end">
+                <h4 style="color:#6C63FF;font-weight:700" th:text="'₹' + ${order['amountPaid']}">₹0</h4>
+                <span class="badge fs-6" th:classappend="'status-' + ${#strings.toLowerCase(order['orderStatus'])}"
+                      th:text="${order['orderStatus']}">Status</span>
+                <div class="mt-2" th:if="${order['orderStatus'] != 'DELIVERED' and order['orderStatus'] != 'CANCELLED'}">
+                    <form th:action="@{/orders/{id}/cancel(id=${order['orderId']})}" method="post">
+                        <button class="btn btn-sm btn-outline-danger">Cancel Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-5" th:if="${orders == null or orders.isEmpty()}">
+        <i class="bi bi-box-seam" style="font-size:4rem;color:#6C63FF"></i>
+        <h3 class="text-white mt-3">No orders yet</h3>
+        <a th:href="@{/books}" class="btn btn-primary mt-3">Start Shopping</a>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

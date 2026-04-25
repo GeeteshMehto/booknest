@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{home :: head}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Books - BookNest</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--bn-primary:#6C63FF}*{font-family:'Inter',sans-serif}body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#e0e0e0;min-height:100vh}.navbar{background:rgba(15,12,41,.95)!important;backdrop-filter:blur(20px);border-bottom:1px solid rgba(108,99,255,.2)}.navbar-brand{font-weight:700;font-size:1.5rem;background:linear-gradient(135deg,#6C63FF,#FF6584);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav-link{color:#b0b0b0!important;transition:.3s}.nav-link:hover{color:#6C63FF!important}.card{background:rgba(255,255,255,.05);border:1px solid rgba(108,99,255,.15);border-radius:16px;transition:.3s}.card:hover{transform:translateY(-8px);border-color:rgba(108,99,255,.4);box-shadow:0 20px 40px rgba(108,99,255,.15)}.card-title{font-weight:600;color:#fff}.badge-genre{background:linear-gradient(135deg,#6C63FF,#5a52e0);padding:4px 12px;border-radius:20px;font-size:.75rem}.badge-rating{background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;padding:4px 10px;border-radius:20px;font-weight:600}.btn-primary{background:linear-gradient(135deg,#6C63FF,#5a52e0);border:none;border-radius:10px;padding:10px 24px;font-weight:500;transition:.3s}.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(108,99,255,.4)}.price{font-size:1.25rem;font-weight:700;color:#6C63FF}.book-cover{height:200px;background:linear-gradient(135deg,#6C63FF,#FF6584);display:flex;align-items:center;justify-content:center}.book-cover i{font-size:4rem;color:rgba(255,255,255,.3)}.form-control{background:rgba(255,255,255,.05);border:1px solid rgba(108,99,255,.2);color:#fff;border-radius:10px}.form-control:focus{background:rgba(255,255,255,.08);border-color:#6C63FF;color:#fff;box-shadow:0 0 0 .2rem rgba(108,99,255,.25)}.form-select{background-color:rgba(255,255,255,.05);border:1px solid rgba(108,99,255,.2);color:#fff;border-radius:10px}.footer{background:rgba(15,12,41,.95);border-top:1px solid rgba(108,99,255,.2);padding:40px 0;margin-top:60px}</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/home}"><i class="bi bi-book-half me-2"></i>BookNest</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/home}">Home</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/books}">Books</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/cart}"><i class="bi bi-cart3"></i></a></li>
+                <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/wishlist}"><i class="bi bi-heart"></i></a></li>
+                <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/orders}">Orders</a></li>
+                <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/wallet}">Wallet</a></li>
+                <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/notifications}"><i class="bi bi-bell"></i></a></li>
+                <li class="nav-item" th:if="${role == 'ADMIN'}"><a class="nav-link text-warning" th:href="@{/admin/dashboard}">Admin</a></li>
+                <li class="nav-item" th:if="${loggedIn}"><a class="nav-link" th:href="@{/logout}">Logout</a></li>
+                <li class="nav-item" th:unless="${loggedIn}"><a class="nav-link" th:href="@{/login}">Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2 class="mb-4" style="color:#fff;font-weight:700"><i class="bi bi-grid me-2"></i>Browse Books</h2>
+
+    <!-- Search & Filter -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form th:action="@{/books}" method="get" class="d-flex">
+                <input type="text" name="keyword" class="form-control me-2" placeholder="Search by title, author, ISBN..." th:value="${keyword}">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+        <div class="col-md-3">
+            <form th:action="@{/books}" method="get">
+                <select name="genre" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Genres</option>
+                    <option value="FICTION" th:selected="${selectedGenre == 'FICTION'}">Fiction</option>
+                    <option value="NON_FICTION" th:selected="${selectedGenre == 'NON_FICTION'}">Non-Fiction</option>
+                    <option value="TECHNOLOGY" th:selected="${selectedGenre == 'TECHNOLOGY'}">Technology</option>
+                    <option value="SCIENCE_FICTION" th:selected="${selectedGenre == 'SCIENCE_FICTION'}">Sci-Fi</option>
+                    <option value="DYSTOPIAN" th:selected="${selectedGenre == 'DYSTOPIAN'}">Dystopian</option>
+                    <option value="SELF_HELP" th:selected="${selectedGenre == 'SELF_HELP'}">Self-Help</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-4 col-sm-6" th:each="book : ${books}">
+            <div class="card h-100">
+                <div class="book-cover"><i class="bi bi-book"></i></div>
+                <div class="card-body d-flex flex-column">
+                    <span class="badge badge-genre mb-2 align-self-start" th:text="${book['genre']}">Genre</span>
+                    <h5 class="card-title" th:text="${book['title']}">Title</h5>
+                    <p class="text-muted small" th:text="'by ' + ${book['author']}">Author</p>
+                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                        <span class="price" th:text="'₹' + ${book['price']}">₹0</span>
+                        <span class="badge badge-rating" th:if="${book['rating'] != null and book['rating'] > 0}"><i class="bi bi-star-fill me-1"></i><span th:text="${book['rating']}">0</span></span>
+                    </div>
+                    <a th:href="@{/books/{id}(id=${book['bookId']})}" class="btn btn-primary btn-sm mt-3">View Details</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 text-center" th:if="${books == null or books.isEmpty()}">
+            <p class="text-muted fs-5 mt-5">No books found. Try a different search.</p>
+        </div>
+    </div>
+</div>
+
+<footer class="footer text-center"><div class="container"><p class="mb-0 text-muted">&copy; 2024 BookNest</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

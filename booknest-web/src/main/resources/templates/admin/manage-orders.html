@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Manage Orders - Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>*{font-family:'Inter',sans-serif}body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#e0e0e0;min-height:100vh}.navbar{background:rgba(15,12,41,.95)!important;backdrop-filter:blur(20px);border-bottom:1px solid rgba(108,99,255,.2)}.navbar-brand{font-weight:700;font-size:1.5rem;background:linear-gradient(135deg,#6C63FF,#FF6584);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav-link{color:#b0b0b0!important}.sidebar{background:rgba(15,12,41,.95);border-right:1px solid rgba(108,99,255,.2);min-height:calc(100vh - 56px);padding:1rem;width:240px}.sidebar a{color:#b0b0b0;text-decoration:none;display:block;padding:10px 16px;border-radius:10px;margin-bottom:4px}.sidebar a:hover,.sidebar a.active{background:rgba(108,99,255,.15);color:#6C63FF}.table-card{background:rgba(255,255,255,.05);border:1px solid rgba(108,99,255,.15);border-radius:16px;padding:1.5rem}.table{color:#e0e0e0}.form-select{background:rgba(255,255,255,.05);border:1px solid rgba(108,99,255,.2);color:#fff;border-radius:8px;padding:4px 8px;font-size:.85rem}.btn-primary{background:linear-gradient(135deg,#6C63FF,#5a52e0);border:none;border-radius:8px;font-size:.85rem}.alert{border-radius:12px;border:none}.alert-success{background:rgba(40,167,69,.15);color:#28a745}</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid"><a class="navbar-brand" th:href="@{/home}"><i class="bi bi-book-half me-2"></i>BookNest</a>
+    <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" th:href="@{/home}">Store</a></li><li class="nav-item"><a class="nav-link" th:href="@{/logout}">Logout</a></li></ul></div>
+</nav>
+<div class="d-flex">
+    <div class="sidebar">
+        <h6 class="text-white px-3 mb-3 mt-2">Admin Panel</h6>
+        <a th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+        <a th:href="@{/admin/books}"><i class="bi bi-book me-2"></i>Manage Books</a>
+        <a th:href="@{/admin/orders}" class="active"><i class="bi bi-box me-2"></i>Manage Orders</a>
+        <a th:href="@{/admin/users}"><i class="bi bi-people me-2"></i>Manage Users</a>
+    </div>
+    <div class="flex-grow-1 p-4">
+        <h2 class="text-white fw-bold mb-4"><i class="bi bi-box me-2"></i>Manage Orders</h2>
+        <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="table-card">
+            <table class="table table-borderless">
+                <thead><tr><th>Order #</th><th>User ID</th><th>Amount</th><th>Payment</th><th>Status</th><th>Date</th><th>Update Status</th></tr></thead>
+                <tbody>
+                    <tr th:each="order : ${orders}">
+                        <td th:text="${order['orderId']}">1</td>
+                        <td th:text="${order['userId']}">1</td>
+                        <td class="fw-bold" th:text="'₹' + ${order['amountPaid']}">₹0</td>
+                        <td th:text="${order['modeOfPayment']}">COD</td>
+                        <td><span class="badge" th:text="${order['orderStatus']}"
+                            th:style="${order['orderStatus'] == 'PLACED' ? 'background:#FFA500' : (order['orderStatus'] == 'DELIVERED' ? 'background:#28a745' : (order['orderStatus'] == 'CANCELLED' ? 'background:#dc3545' : 'background:#6C63FF'))}">Status</span></td>
+                        <td class="small" th:text="${order['orderDate']}">Date</td>
+                        <td>
+                            <form th:action="@{/admin/orders/{id}/status(id=${order['orderId']})}" method="post" class="d-flex gap-1" th:if="${order['orderStatus'] != 'CANCELLED' and order['orderStatus'] != 'DELIVERED'}">
+                                <select name="status" class="form-select">
+                                    <option value="CONFIRMED">Confirmed</option>
+                                    <option value="DISPATCHED">Dispatched</option>
+                                    <option value="DELIVERED">Delivered</option>
+                                    <option value="CANCELLED">Cancelled</option>
+                                </select>
+                                <button class="btn btn-primary btn-sm">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
